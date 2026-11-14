@@ -1,0 +1,542 @@
+// LinguaQuest data model.
+// MVP runs on SQLite. Enum-like fields are Strings validated in src/lib/enums.ts,
+// and list fields are JSON-encoded Strings. To move to PostgreSQL, change the
+// provider and (optionally) convert those fields to native enums / String[].
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Accounts ─────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  role          String    @default("USER") // USER | ADMIN
+  birthYear     Int?
+  verifiedAdult Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  onboardedAt   DateTime?
+  nativeLang    String    @default("en")
+  placementLevel String   @default("BEGINNER") // highest region unlocked by placement test
+  activeLangId  String?
+  suspended     Boolean   @default(false)
+
+  profile         Profile?
+  avatar          AvatarLoadout?
+  lessonProgress  LessonProgress[]
+  masteryAttempts MasteryAttempt[]
+  masteries       Mastery[]
+  srsCards        SrsCard[]
+  streak          Streak?
+  xpEvents        XpEvent[]
+  cosmetics       UserCosmetic[]
+  titles          UserTitle[]
+  plazaQuizzes    PlazaQuiz[]
+  plazaPlays      PlazaPlay[]
+  plazaRatings    PlazaRating[]
+  reports         Report[]           @relation("reporter")
+  feedbackReqs    FeedbackRequest[]
+  mistakePatterns MistakePattern[]
+  chatThreads     ChatThread[]
+  translations    TranslationHistory[]
+  leagueMembers   LeagueMember[]
+  sessions        Session[]
+  modActions      ModerationAction[]
+  auditLogs       AuditLog[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+model MagicLinkToken {
+  id        String    @id @default(cuid())
+  email     String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Profile {
+  id             String  @id @default(cuid())
+  userId         String  @unique
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName    String
+  equippedTitle  String?
+  isPublic       Boolean @default(true)
+  showStats      Boolean @default(true)
+  reducedMotion  Boolean @default(false)
+  showMature     Boolean @default(false)
+}
+
+// ───────────── Course ─────────────
+
+model Language {
+  id          String  @id // "es", "ja"
+  name        String
+  nativeName  String
+  mapTheme    String  // "coastal-plaza", "mountain-shrine"
+  scriptType  String  // LATIN | KANA | HANGUL | HANZI | CYRILLIC
+  ttsLocale   String  // "es-ES", "ja-JP"
+  ready       Boolean @default(false) // native-speaker review complete
+  regions     Region[]
+  plazaQuizzes PlazaQuiz[]
+  cosmetics   Cosmetic[]
+}
+
+model Region {
+  id         String   @id
+  languageId String
+  language   Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  level      String   // BEGINNER | INTERMEDIATE | ADVANCED
+  name       String
+  order      Int
+  mapX       Float
+  mapY       Float
+  mapW       Float
+  mapH       Float
+  color      String
+  topics     Topic[]
+}
+
+model Topic {
+  id           String   @id
+  regionId     String
+  region       Region   @relation(fields: [regionId], references: [id], onDelete: Cascade)
+  slug         String
+  name         String
+  emoji        String
+  cefr         String   // A1..C2
+  order        Int
+  mapX         Float
+  mapY         Float
+  unlockAfter  String   @default("[]") // JSON string[] of topic ids that must be cleared
+  kind         String   @default("TOPIC") // TOPIC | SCRIPT_DOJO
+  lessons      Lesson[]
+  tips         LearningTip[]
+  cards        KnowledgeCard[]
+  masteries    Mastery[]
+  attempts     MasteryAttempt[]
+  cosmetic     Cosmetic?
+  title        Title?
+  storyText    String?
+  storyTranslation String?
+}
+
+model Lesson {
+  id        String     @id
+  topicId   String
+  topic     Topic      @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  order     Int
+  title     String
+  kind      String     @default("LESSON") // LESSON | STORY
+  exercises Exercise[]
+  progress  LessonProgress[]
+}
+
+model Exercise {
+  id          String  @id
+  lessonId    String?
+  lesson      Lesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  topicId     String
+  type        String  // TAP_PAIRS | WORD_BANK | TYPE_TRANSLATION | MISSING_WORD | LISTEN_TAP | PICTURE_SELECT | SPEAK | CHARACTER_DRILL | WRITE | SUMMARIZE
+  order       Int
+  prompt      String
+  promptLang  String  // language code the prompt text is written in
+  answers     String  // JSON string[] accepted answers (first is canonical)
+  distractors String  @default("[]") // JSON string[]
+  pairs       String? // JSON [string,string][] for TAP_PAIRS
+  audioText   String? // text to speak (TTS) when no recorded audio
+  audioUrl    String?
+  image       String? // emoji or URL for PICTURE_SELECT
+  sourceText  String? // for SUMMARIZE
+  tipTag      String?
+  contentSourceId String?
+  contentSource   ContentSource? @relation(fields: [contentSourceId], references: [id])
+  reviewStatus String @default("PENDING_NATIVE_REVIEW")
+}
+
+model LearningTip {
+  id       String @id
+  topicId  String
+  topic    Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  title    String
+  body     String // markdown-lite
+  table    String? // JSON {headers:string[], rows:string[][]}
+  tags     String @default("[]") // JSON string[] e.g. ["agreement","gender"]
+  order    Int    @default(0)
+}
+
+model KnowledgeCard {
+  id       String @id
+  topicId  String
+  topic    Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  front    String
+  back     String
+  example  String?
+}
+
+model ContentSource {
+  id        String @id
+  dataset   String // "In-house", "Tatoeba", "Kaikki", "KELLY"
+  license   String
+  url       String?
+  attribution String?
+  exercises Exercise[]
+}
+
+// ───────────── Progress ─────────────
+
+model LessonProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  completedAt DateTime?
+  bestAccuracy Float   @default(0)
+  timesCompleted Int   @default(0)
+  @@unique([userId, lessonId])
+}
+
+model MasteryAttempt {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId     String
+  topic       Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  startedAt   DateTime @default(now())
+  submittedAt DateTime?
+  accuracy    Float?
+  tier        String?  // NOT_PASSED | CLEARED | MASTERED
+  livesLeft   Int      @default(3)
+  exerciseIds String   // JSON string[]
+  answers     AttemptAnswer[]
+}
+
+model AttemptAnswer {
+  id            String  @id @default(cuid())
+  attemptId     String
+  attempt       MasteryAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  exerciseId    String
+  rawAnswer     String
+  correct       Boolean
+  judgeMethod   String  // EXACT | NORMALIZED | REFERENCE | LLM | FALLBACK
+  flagged       Boolean @default(false)
+  correctAnswer String
+  prompt        String
+  explanation   String? // only generated when the learner taps "Explain this"
+  createdAt     DateTime @default(now())
+}
+
+model Mastery {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId      String
+  topic        Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  bestAccuracy Float
+  tier         String   // CLEARED | MASTERED
+  clearedAt    DateTime?
+  masteredAt   DateTime?
+  @@unique([userId, topicId])
+}
+
+model SrsCard {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemKey   String   // e.g. "es:word:manzana" or "flash:<id>"
+  languageId String
+  front     String
+  back      String
+  state     String   @default("NEW") // NEW | FADING | REINFORCING | MASTERED
+  ease      Float    @default(2.5)
+  interval  Int      @default(0) // days
+  reps      Int      @default(0)
+  lapses    Int      @default(0)
+  dueAt     DateTime @default(now())
+  lastReviewedAt DateTime?
+  source    String   @default("LESSON") // LESSON | TRANSLATE | MISTAKE
+  @@unique([userId, itemKey])
+}
+
+model Streak {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  current     Int      @default(0)
+  longest     Int      @default(0)
+  lastActiveDay String? // YYYY-MM-DD (UTC)
+}
+
+model XpEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Int
+  reason    String   // LESSON | MASTERY | REVIEW | PLAZA
+  weekKey   String   // e.g. 2026-W46
+  createdAt DateTime @default(now())
+}
+
+model League {
+  id       String @id @default(cuid())
+  weekKey  String
+  tier     String @default("Bronze")
+  members  LeagueMember[]
+  @@unique([weekKey, tier])
+}
+
+model LeagueMember {
+  id       String @id @default(cuid())
+  leagueId String
+  league   League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([leagueId, userId])
+}
+
+// ───────────── Rewards ─────────────
+
+model Cosmetic {
+  id         String   @id
+  topicId    String?  @unique
+  topic      Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  languageId String?
+  language   Language? @relation(fields: [languageId], references: [id])
+  level      String?
+  name       String
+  slot       String   // HEAD | FACE | BODY | HAND | BACK | AURA
+  rarity     String   // COMMON | RARE | EPIC | LEGENDARY
+  color      String
+  shape      String   // key for the 2D renderer
+  assetUrl   String?  // future GLB
+  owners     UserCosmetic[]
+}
+
+model Title {
+  id      String @id
+  topicId String? @unique
+  topic   Topic?  @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  text    String
+  owners  UserTitle[]
+}
+
+model UserTitle {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  titleId   String
+  title     Title    @relation(fields: [titleId], references: [id], onDelete: Cascade)
+  grantedAt DateTime @default(now())
+  @@unique([userId, titleId])
+}
+
+model UserCosmetic {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cosmeticId String
+  cosmetic   Cosmetic @relation(fields: [cosmeticId], references: [id], onDelete: Cascade)
+  grantedAt  DateTime @default(now())
+  @@unique([userId, cosmeticId])
+}
+
+model AvatarLoadout {
+  id      String @id @default(cuid())
+  userId  String @unique
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body    String @default("round")
+  skin    String @default("#f4a6e8")
+  hair    String @default("none")
+  hairColor String @default("#3b2f2f")
+  eyes    String @default("tall")
+  equipped String @default("{}") // JSON { HEAD?: cosmeticId, ... }
+}
+
+// ───────────── Plaza ─────────────
+
+model PlazaQuiz {
+  id            String   @id @default(cuid())
+  authorId      String
+  author        User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  languageId    String
+  language      Language @relation(fields: [languageId], references: [id])
+  level         String
+  title         String
+  description   String   @default("")
+  tags          String   @default("[]")
+  contentRating String   @default("GENERAL") // GENERAL | MATURE
+  status        String   @default("DRAFT") // DRAFT | CHECKING | NEEDS_FIXES | PUBLISHED | REMOVED
+  createdAt     DateTime @default(now())
+  publishedAt   DateTime?
+  items         PlazaItem[]
+  plays         PlazaPlay[]
+  ratings       PlazaRating[]
+}
+
+model PlazaItem {
+  id          String  @id @default(cuid())
+  quizId      String
+  quiz        PlazaQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  order       Int
+  type        String  // MULTIPLE_CHOICE | TYPE_TRANSLATION | FREE_RESPONSE
+  prompt      String
+  answers     String  // JSON string[]
+  distractors String  @default("[]")
+  judgeStatus String  @default("PENDING") // PENDING | VERIFIED | FLAGGED | REJECTED
+  judgeNote   String?
+  suggestedFix String?
+}
+
+model PlazaPlay {
+  id        String   @id @default(cuid())
+  quizId    String
+  quiz      PlazaQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score     Float
+  createdAt DateTime @default(now())
+}
+
+model PlazaRating {
+  id     String @id @default(cuid())
+  quizId String
+  quiz   PlazaQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stars  Int
+  @@unique([quizId, userId])
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  reporterId String
+  reporter   User     @relation("reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetType String   // PLAZA_QUIZ | PLAZA_ITEM | USER
+  targetId   String
+  reason     String
+  details    String   @default("")
+  status     String   @default("OPEN") // OPEN | RESOLVED | DISMISSED
+  createdAt  DateTime @default(now())
+  actions    ModerationAction[]
+}
+
+model ModerationAction {
+  id        String   @id @default(cuid())
+  reportId  String?
+  report    Report?  @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  adminId   String
+  admin     User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  action    String   // REMOVE_QUIZ | DISMISS | WARN_USER | SUSPEND_USER | APPROVE_ITEM
+  note      String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  target    String
+  meta      String   @default("{}")
+  createdAt DateTime @default(now())
+}
+
+// ───────────── Writing feedback ─────────────
+
+model FeedbackRequest {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId  String
+  context     String   // e.g. "exercise:<id>", "tutor", "plaza:<itemId>"
+  learnerText String
+  sourceText  String?
+  textHash    String
+  model       String
+  noErrors    Boolean  @default(false)
+  correctedText String
+  contentNotes String  @default("[]") // JSON for summaries
+  createdAt   DateTime @default(now())
+  issues      FeedbackIssue[]
+}
+
+model FeedbackIssue {
+  id          String  @id @default(cuid())
+  requestId   String
+  request     FeedbackRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  start       Int
+  end         Int
+  category    String  // GRAMMAR | SEQUENCING | SPELLING | WORD_CHOICE
+  subcategory String  // agreement, conjugation, word_order, ...
+  original    String
+  fix         String
+  explanation String
+  tipId       String?
+}
+
+model MistakePattern {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId  String
+  subcategory String
+  category    String
+  count       Int      @default(0)
+  lastSeen    DateTime @default(now())
+  drillTopicId String?
+  @@unique([userId, languageId, subcategory])
+}
+
+// ───────────── Other ─────────────
+
+model ChatThread {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId String
+  title      String   @default("Tutor chat")
+  createdAt  DateTime @default(now())
+  messages   ChatMessage[]
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  threadId  String
+  thread    ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  role      String   // user | assistant
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model TranslationHistory {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceLang String
+  targetLang String
+  input      String
+  output     String
+  romanization String?
+  createdAt  DateTime @default(now())
+}
+
+model AiCache {
+  key       String   @id // sha256 of purpose + model + input
+  purpose   String
+  value     String
+  createdAt DateTime @default(now())
+}

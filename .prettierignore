@@ -1,0 +1,8 @@
+node_modules
+.next
+playwright-report
+test-results
+*.db
+package-lock.json
+CLAUDE.md
+PLAN.md

@@ -7,14 +7,8 @@ import { addDays, dayKey, weekKey } from "../../src/lib/time";
 
 const LEVEL_LABEL = { BEGINNER: "Beginner", INTERMEDIATE: "Intermediate", ADVANCED: "Advanced" } as const;
 
-/** Demo accounts only — no real user data. */
-export const DEMO = {
-  learner: "demo@linguaquest.test",
-  admin: "admin@linguaquest.test",
-  friend: "mia@linguaquest.test",
-  friend2: "kenji@linguaquest.test",
-  kid: "kid@linguaquest.test",
-};
+import { DEMO } from "../../src/lib/demo";
+export { DEMO };
 
 export async function seedDatabase(db: PrismaClient, opts: { log?: boolean } = {}) {
   const log = (...a: unknown[]) => opts.log && console.log(...a);

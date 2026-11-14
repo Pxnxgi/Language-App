@@ -61,6 +61,9 @@ export interface FeedbackIssueOut {
   explanation: string;
   tipId?: string | null;
   tipTitle?: string | null;
+  tipTopicId?: string | null;
+  /** FeedbackIssue row id (for "Ask the Tutor") */
+  id?: string;
 }
 
 export interface ContentNote {

@@ -1,26 +1,102 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --color-ink: #1f2937;
+  --color-brand: #0d9488;
+  --color-brand-dark: #0f766e;
+  --color-brand-soft: #ccfbf1;
+  --color-sky: #a5f3fc;
+  --color-good: #16a34a;
+  --color-bad: #dc2626;
+  --color-gold: #eab308;
+  --color-bronze: #b45309;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: #f0fdfa;
+  color: var(--color-ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-bold transition active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand;
+}
+@utility btn-primary {
+    @apply btn bg-brand text-white shadow-[0_4px_0_var(--color-brand-dark)] hover:brightness-110 active:shadow-none;
+}
+@utility btn-secondary {
+    @apply btn border-2 border-slate-200 bg-white text-ink shadow-[0_4px_0_#e2e8f0] hover:bg-slate-50 active:shadow-none;
+}
+@utility btn-danger {
+    @apply btn bg-bad text-white shadow-[0_4px_0_#991b1b] active:shadow-none;
+}
+@utility btn-ghost {
+    @apply btn px-3 py-2 text-brand-dark hover:bg-brand-soft;
+}
+@utility card {
+    @apply rounded-3xl border-2 border-slate-100 bg-white p-4 shadow-sm;
+}
+@utility input {
+    @apply w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-lg outline-none focus:border-brand;
+}
+@utility chip {
+    @apply inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold;
+}
+@utility option {
+    @apply w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-lg font-semibold shadow-[0_3px_0_#e2e8f0] transition hover:bg-slate-50 aria-pressed:border-sky-400 aria-pressed:bg-sky-50 aria-checked:border-sky-400 aria-checked:bg-sky-50 focus-visible:outline-3 focus-visible:outline-brand;
+}
+@utility tile {
+    @apply rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-lg font-semibold shadow-[0_3px_0_#e2e8f0] disabled:opacity-30 focus-visible:outline-3 focus-visible:outline-brand;
+}
+@utility page {
+    @apply mx-auto w-full max-w-md px-4 pt-4 pb-28;
+}
+@utility h1 {
+    @apply text-2xl font-extrabold tracking-tight;
+}
+@utility h2 {
+    @apply text-lg font-bold;
+}
+
+/* Writing Coach category colours */
+.cat-GRAMMAR { text-decoration-color: #dc2626; background: #fee2e2; }
+.cat-SEQUENCING { text-decoration-color: #7c3aed; background: #ede9fe; }
+.cat-SPELLING { text-decoration-color: #ea580c; background: #ffedd5; }
+.cat-WORD_CHOICE { text-decoration-color: #2563eb; background: #dbeafe; }
+
+@keyframes pop-in {
+  0% { transform: scale(0.3) rotate(-12deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes shine {
+  0% { opacity: 0.2; transform: scale(0.8); }
+  50% { opacity: 0.8; transform: scale(1.1); }
+  100% { opacity: 0.2; transform: scale(0.8); }
+}
+.animate-pop { animation: pop-in 0.8s cubic-bezier(.2,.9,.3,1.3) both; }
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-shine { animation: shine 2s ease-in-out infinite; }
+
+/* Reduced motion: OS setting or in-app toggle */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
 }

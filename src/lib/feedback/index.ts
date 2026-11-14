@@ -128,6 +128,7 @@ export async function requestWritingFeedback(i: FeedbackRequestInput): Promise<F
         })),
       },
     },
+    include: { issues: true },
   });
 
   for (const [subcategory, { category, count }] of countPatterns(linked)) {
@@ -140,5 +141,9 @@ export async function requestWritingFeedback(i: FeedbackRequestInput): Promise<F
     });
   }
 
-  return { ...result, issues: linked, requestId: req.id };
+  const withIds = linked.map((x) => {
+    const row = req.issues.find((r) => r.start === x.start && r.end === x.end);
+    return { ...x, id: row?.id, tipTopicId: x.tipId ? tips.find((t) => t.id === x.tipId)?.topicId ?? null : null };
+  });
+  return { ...result, issues: withIds, requestId: req.id };
 }

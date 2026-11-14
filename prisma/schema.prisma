@@ -124,6 +124,7 @@ model Topic {
   unlockAfter  String   @default("[]") // JSON string[] of topic ids that must be cleared
   kind         String   @default("TOPIC") // TOPIC | SCRIPT_DOJO
   lessons      Lesson[]
+  exercises    Exercise[]
   tips         LearningTip[]
   cards        KnowledgeCard[]
   masteries    Mastery[]
@@ -150,6 +151,7 @@ model Exercise {
   lessonId    String?
   lesson      Lesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   topicId     String
+  topic       Topic   @relation(fields: [topicId], references: [id], onDelete: Cascade)
   type        String  // TAP_PAIRS | WORD_BANK | TYPE_TRANSLATION | MISSING_WORD | LISTEN_TAP | PICTURE_SELECT | SPEAK | CHARACTER_DRILL | WRITE | SUMMARIZE
   order       Int
   prompt      String

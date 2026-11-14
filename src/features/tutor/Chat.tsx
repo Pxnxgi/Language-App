@@ -16,7 +16,9 @@ export function Chat({ initial, threadId: initialThread, issue, languageName }: 
   const end = useRef<HTMLDivElement>(null);
   const [issueId, setIssueId] = useState(issue?.id);
 
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   const send = async () => {
     const text = input.trim();

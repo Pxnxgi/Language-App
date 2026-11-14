@@ -148,7 +148,7 @@ export function Player(props: {
       </div>
       {mode === "mastery" && idx === 0 && !verdict && <p className="rounded-2xl bg-amber-50 p-2 text-center text-sm font-semibold">Mastery Quiz: no hints, no Help me!</p>}
 
-      <div className="flex-1" key={ex.id}>
+      <div className="flex-1" key={ex.id} data-exercise-id={ex.id} data-type={ex.type}>
         <ExerciseView ex={ex} mode={mode} locale={locale} spaceless={spaceless} locked={Boolean(verdict) || pending} onChange={onChange} />
         {freeText && mode !== "mastery" && (
           <div className="mt-3">

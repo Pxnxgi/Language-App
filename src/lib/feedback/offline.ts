@@ -116,12 +116,34 @@ function matchCase(src: string, out: string): string {
   return src[0] === src[0].toUpperCase() && src[0] !== src[0].toLowerCase() ? out[0].toUpperCase() + out.slice(1) : out;
 }
 
+const POSSESSIVE: Record<string, Num> = { mi: "s", tu: "s", su: "s", mis: "p", tus: "p", sus: "p" };
+
 const COPULAS = new Set(["es", "son", "está", "están", "era", "eran", "parece", "parecen", "estaba", "estaban"]);
 
 export function spanishIssues(text: string): RawIssue[] {
   const toks = tokenize(text);
   const issues: RawIssue[] = [];
   const span = (a: Tok, b: Tok) => ({ start: a.start, end: b.end, original: text.slice(a.start, b.end) });
+
+  /** Noun + adjective agreement, attributive ("gato negra") or after a copula ("es caro"). */
+  const checkAdjective = (j: number, noun: Tok, g: Gender, n: Num) => {
+    if (toks[j] && COPULAS.has(toks[j].lw)) j++;
+    if (toks[j] && toks[j].lw === "muy") j++;
+    const adjTok = toks[j];
+    const adj = adjTok && ADJ_FORMS.get(adjTok.lw);
+    if (!adjTok || !adj) return;
+    const expected = adjForm(adj.base, g, n);
+    if (expected !== adjTok.lw && !(adj.g === "*" && adj.n === n)) {
+      issues.push({
+        start: adjTok.start,
+        end: adjTok.end,
+        original: adjTok.w,
+        subcategory: "agreement",
+        fix: expected,
+        explanation: `The adjective must match “${noun.w}” (${g === "f" ? "feminine" : "masculine"}, ${n === "p" ? "plural" : "singular"}): “${expected}”.`,
+      });
+    }
+  };
 
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
@@ -162,25 +184,13 @@ export function spanishIssues(text: string): RawIssue[] {
           explanation: `“${noun.w}” is ${g === "f" ? "feminine" : "masculine"}, so the article is “${fixed.toLowerCase()}”.`,
         });
       }
-      // Noun + adjective (attributive or after a copula) agreement
-      let j = i + 2;
-      if (toks[j] && COPULAS.has(toks[j].lw)) j++;
-      if (toks[j] && toks[j].lw === "muy") j++;
-      const adjTok = toks[j];
-      const adj = adjTok && ADJ_FORMS.get(adjTok.lw);
-      if (adjTok && adj) {
-        const expected = adjForm(adj.base, g, art.n);
-        if (expected !== adjTok.lw && !(adj.g === "*" && adj.n === art.n)) {
-          issues.push({
-            start: adjTok.start,
-            end: adjTok.end,
-            original: adjTok.w,
-            subcategory: "agreement",
-            fix: expected,
-            explanation: `The adjective must match “${noun.w}” (${g === "f" ? "feminine" : "masculine"}, ${art.n === "p" ? "plural" : "singular"}): “${expected}”.`,
-          });
-        }
-      }
+      checkAdjective(i + 2, noun, g, art.n);
+    }
+
+    // Possessive (mi/tu/su + noun): number from the possessive, gender from the noun
+    const poss = POSSESSIVE[t.lw];
+    if (poss && toks[i + 1] && NOUN_GENDER.has(toks[i + 1].lw)) {
+      checkAdjective(i + 2, toks[i + 1], NOUN_GENDER.get(toks[i + 1].lw)!, poss);
     }
 
     // yo + wrong person

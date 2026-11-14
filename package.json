@@ -11,13 +11,14 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test",
+    "e2e": "next build && playwright test",
     "db:push": "prisma db push --skip-generate",
     "db:generate": "prisma generate",
     "db:seed": "tsx prisma/seed/index.ts",
     "db:reset": "prisma db push --skip-generate && tsx prisma/seed/index.ts",
     "setup": "prisma generate && prisma db push --skip-generate && tsx prisma/seed/index.ts",
-    "feedback:fixtures": "tsx scripts/run-feedback-fixtures.ts"
+    "feedback:fixtures": "tsx scripts/run-feedback-fixtures.ts",
+    "e2e:only": "playwright test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

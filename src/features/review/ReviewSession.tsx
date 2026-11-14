@@ -15,7 +15,9 @@ export interface ReviewCardDTO {
 const STATE_LABEL: Record<string, string> = { NEW: "New", FADING: "Fading", REINFORCING: "Reinforcing", MASTERED: "Mastered" };
 
 /** Spaced-repetition review: flip, then grade Again / Hard / Good / Easy. */
-export function ReviewSession({ cards, locale, schedule = true }: { cards: ReviewCardDTO[]; locale: string; schedule?: boolean }) {
+export function ReviewSession({ cards: initialCards, locale, schedule = true }: { cards: ReviewCardDTO[]; locale: string; schedule?: boolean }) {
+  // Freeze the queue for this session so a server refresh can't reshuffle it.
+  const [cards] = useState(initialCards);
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(0);

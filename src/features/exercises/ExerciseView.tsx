@@ -146,7 +146,9 @@ function PromptWithAudio({ text, locale }: { text: string; locale: string }) {
 
 function Choice({ ex, locked, onChange, header, grid }: Props & { header: React.ReactNode; grid?: boolean }) {
   const [sel, setSel] = useState<string | null>(null);
-  useEffect(() => onChange({ answer: sel ?? "", ready: sel !== null }), [sel, onChange]);
+  useEffect(() => {
+    onChange({ answer: sel ?? "", ready: sel !== null });
+  }, [sel, onChange]);
   const big = ex.type === "PICTURE_SELECT";
   return (
     <div className="flex flex-col gap-4">
@@ -192,7 +194,9 @@ function Pairs({ ex, locked, onChange }: Props) {
     }
   }, [pickL, pickR, pairs]);
 
-  useEffect(() => onChange({ answer: matched.size === pairs.length ? "*" : "", ready: matched.size === pairs.length }), [matched, pairs.length, onChange]);
+  useEffect(() => {
+    onChange({ answer: matched.size === pairs.length ? "*" : "", ready: matched.size === pairs.length });
+  }, [matched, pairs.length, onChange]);
   const rightMatched = (r: string) => pairs.some(([a, b]) => b === r && matched.has(a));
 
   return (
@@ -225,7 +229,9 @@ function Pairs({ ex, locked, onChange }: Props) {
 function WordBank({ ex, locked, onChange, spaceless, tiles, header }: Props & { tiles: string[]; header: React.ReactNode }) {
   const [chosen, setChosen] = useState<number[]>([]);
   const joiner = spaceless && ex.answerLang !== "en" ? "" : " ";
-  useEffect(() => onChange({ answer: chosen.map((i) => tiles[i]).join(joiner), ready: chosen.length > 0 }), [chosen, tiles, joiner, onChange]);
+  useEffect(() => {
+    onChange({ answer: chosen.map((i) => tiles[i]).join(joiner), ready: chosen.length > 0 });
+  }, [chosen, tiles, joiner, onChange]);
   return (
     <div className="flex flex-col gap-4">
       {header}
@@ -249,7 +255,9 @@ function WordBank({ ex, locked, onChange, spaceless, tiles, header }: Props & { 
 
 function TypeAnswer({ ex, locked, onChange, header, placeholder }: Props & { header: React.ReactNode; placeholder?: string }) {
   const [v, setV] = useState("");
-  useEffect(() => onChange({ answer: v, ready: v.trim().length > 0 }), [v, onChange]);
+  useEffect(() => {
+    onChange({ answer: v, ready: v.trim().length > 0 });
+  }, [v, onChange]);
   return (
     <div className="flex flex-col gap-4">
       {header}
@@ -299,7 +307,9 @@ function Speak(p: Props) {
   const sr = useSpeechRecognition(locale);
   const [typed, setTyped] = useState("");
   const answer = sr.transcript || typed;
-  useEffect(() => onChange({ answer, ready: answer.trim().length > 0 }), [answer, onChange]);
+  useEffect(() => {
+    onChange({ answer, ready: answer.trim().length > 0 });
+  }, [answer, onChange]);
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
@@ -330,7 +340,9 @@ function Speak(p: Props) {
 
 function FreeText({ ex, locked, onChange, header }: Props & { header: React.ReactNode }) {
   const [v, setV] = useState("");
-  useEffect(() => onChange({ answer: v, ready: v.trim().length >= 3 }), [v, onChange]);
+  useEffect(() => {
+    onChange({ answer: v, ready: v.trim().length >= 3 });
+  }, [v, onChange]);
   return (
     <div className="flex flex-col gap-3">
       {header}

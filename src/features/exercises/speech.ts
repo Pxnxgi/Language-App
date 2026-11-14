@@ -40,7 +40,9 @@ export function useSpeechRecognition(locale: string) {
   const [error, setError] = useState<string | null>(null);
   const rec = useRef<RecognitionLike | null>(null);
 
-  useEffect(() => setSupported(getRecognitionCtor() !== null), []);
+  useEffect(() => {
+    setSupported(getRecognitionCtor() !== null);
+  }, []);
 
   const start = useCallback(() => {
     const Ctor = getRecognitionCtor();

@@ -130,3 +130,20 @@ describe("plaza check and translate (offline)", () => {
     expect(spy).not.toHaveBeenCalled();
   });
 });
+
+import { readFileSync } from "node:fs";
+import { evaluateFixtures, type Fixture } from "@/lib/feedback/fixtures";
+import { offlineIssues } from "@/lib/feedback/offline";
+
+describe("writing coach fixture set (regression)", () => {
+  for (const lang of ["es", "ja"]) {
+    it(`${lang}: ~50 labelled sentences; offline rules catch every rule-covered error with no false alarms`, async () => {
+      const fixtures = JSON.parse(readFileSync(`data/feedback-fixtures/${lang}.json`, "utf8")) as Fixture[];
+      expect(fixtures.length).toBeGreaterThanOrEqual(45);
+      const r = await evaluateFixtures(fixtures, async (t) => repairIssues(t, offlineIssues(t, lang)).map((i) => i.subcategory), { includeLlmOnly: false });
+      expect(r.mismatches).toEqual([]);
+      expect(r.falseAlarms).toBe(0);
+      expect(r.recall).toBe(1);
+    });
+  }
+});

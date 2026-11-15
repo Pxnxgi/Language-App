@@ -25,6 +25,7 @@ export default defineConfig({
       LLM_API_KEY: "",
       AUTH_SECRET: "e2e-secret-e2e-secret-e2e-secret-1234",
       NODE_ENV: "production",
+      NEXT_DIST_DIR: process.env.NEXT_DIST_DIR ?? ".next-e2e",
       INSECURE_COOKIES: "1",
     },
   },

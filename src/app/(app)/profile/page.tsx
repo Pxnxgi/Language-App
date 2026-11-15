@@ -14,9 +14,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   return (
     <main className="page flex flex-col gap-4">
       <Link href="/avatar" className="btn-ghost self-start">
-        ← Avatar
+        ← Profile
       </Link>
-      <h1 className="h1">Profile & privacy</h1>
+      <h1 className="h1">Settings & privacy</h1>
       <ProfileForm
         displayName={p.displayName}
         isPublic={p.isPublic}

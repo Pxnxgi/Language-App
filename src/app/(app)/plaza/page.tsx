@@ -1,3 +1,5 @@
+import { Flag } from "@/components/Flag";
+import { languageName } from "@/lib/courses";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { canPublishPlaza, canSeeMature, isUnder13 } from "@/lib/auth/rules";
@@ -148,7 +150,12 @@ async function Players({ lang }: { lang: string }) {
               <p className="font-bold">{u.profile?.displayName}</p>
               {u.profile?.equippedTitle && <p className="text-xs text-amber-700">{u.profile.equippedTitle}</p>}
               <p className="text-xs text-slate-500">
-                👑 {u._count.masteries} · 🎩 {u._count.cosmetics} {u.activeLangId === lang ? "" : `· learning ${u.activeLangId}`}
+                👑 {u._count.masteries} · 🎩 {u._count.cosmetics}{" "}
+                {u.activeLangId && u.activeLangId !== lang && (
+                  <>
+                    · learning <Flag lang={u.activeLangId} round size={14} label={languageName(u.activeLangId)} className="-mt-0.5 align-middle" />
+                  </>
+                )}
               </p>
             </Link>
           </li>

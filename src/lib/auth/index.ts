@@ -67,6 +67,7 @@ export async function findOrCreateUser(email: string) {
       profile: { create: { displayName: email.split("@")[0].slice(0, 24) } },
       avatar: { create: {} },
       streak: { create: {} },
+      courses: { create: { languageId: "es" } },
     },
   });
 }

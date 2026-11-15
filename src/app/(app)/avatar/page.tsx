@@ -8,7 +8,7 @@ import { totalXp } from "@/server/progress";
 import { CATEGORY_LABEL, type Category } from "@/lib/feedback/schema";
 import { signOut } from "@/features/auth/actions";
 
-export const metadata = { title: "Avatar" };
+export const metadata = { title: "Profile" };
 
 const LEVEL = { BEGINNER: "Beginner", INTERMEDIATE: "Intermediate", ADVANCED: "Advanced" } as Record<string, string>;
 
@@ -54,7 +54,7 @@ export default async function AvatarPage() {
         </p>
         <div className="flex gap-2">
           <Link href="/profile" className="btn-secondary px-3 py-2 text-sm">
-            ⚙️ Profile & privacy
+            ⚙️ Settings & privacy
           </Link>
           <Link href={`/player/${user.id}`} className="btn-secondary px-3 py-2 text-sm">
             🪪 My player card

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { saveToFlashcards, translateText } from "./actions";
 import { speak } from "@/features/exercises/speech";
+import { Icon } from "@/components/Icon";
 
 const NAMES: Record<string, string> = { en: "English", es: "Spanish", ja: "Japanese" };
 const LOCALE: Record<string, string> = { en: "en-US", es: "es-ES", ja: "ja-JP" };
@@ -45,7 +46,7 @@ export function Translator({ courseLang, history }: { courseLang: string; histor
           ))}
         </select>
         <button className="btn-secondary px-3" onClick={swap} aria-label="Swap languages">
-          ⇄
+          <Icon name="translate" size={18} />
         </button>
         <select aria-label="To language" className="input py-2 text-base" value={to} onChange={(e) => setTo(e.target.value)}>
           {Object.entries(NAMES).map(([k, v]) => (
@@ -74,7 +75,7 @@ export function Translator({ courseLang, history }: { courseLang: string; histor
           {out.offline && <p className="text-xs text-slate-400">Offline dictionary result</p>}
           <div className="flex gap-2">
             <button className="btn-secondary px-3 py-2 text-sm" onClick={() => speak(out.translation, LOCALE[to])}>
-              🔊 Listen
+              <Icon name="speaker" size={16} /> Listen
             </button>
             <button
               className="btn-secondary px-3 py-2 text-sm"
@@ -89,7 +90,15 @@ export function Translator({ courseLang, history }: { courseLang: string; histor
               }
               data-testid="save-flashcard"
             >
-              {saved ? "✅ Saved to flashcards" : "➕ Save to flashcards"}
+              {saved ? (
+                <>
+                  <Icon name="check" size={16} /> Saved to flashcards
+                </>
+              ) : (
+                <>
+                  <Icon name="cards" size={16} /> Save to flashcards
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -99,7 +108,7 @@ export function Translator({ courseLang, history }: { courseLang: string; histor
           <h2 className="h2 mt-2">Recent</h2>
           <ul className="flex flex-col gap-1 text-sm">
             {history.map((h, i) => (
-              <li key={i} className="rounded-xl bg-white p-2">
+              <li key={i} className="rounded-xl bg-card p-2">
                 <span className="text-slate-500">{h.input}</span> → <span className="font-semibold">{h.output}</span>
               </li>
             ))}

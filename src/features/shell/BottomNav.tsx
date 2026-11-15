@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/Icon";
 
 const TABS: { href: string; label: string; icon: IconName; match: string[] }[] = [
-  { href: "/map", label: "World", icon: "map", match: ["/map", "/topic", "/lesson", "/mastery", "/training", "/history"] },
-  { href: "/avatar", label: "Avatar", icon: "avatar", match: ["/avatar", "/profile"] },
-  { href: "/tutor", label: "Tutor", icon: "chat", match: ["/tutor"] },
-  { href: "/translate", label: "Translate", icon: "translate", match: ["/translate"] },
+  { href: "/map", label: "World", icon: "map", match: ["/map", "/topic", "/lesson", "/mastery", "/training", "/history", "/courses"] },
+  { href: "/avatar", label: "Profile", icon: "avatar", match: ["/avatar", "/profile"] },
+  { href: "/tutor", label: "Tutor", icon: "chat", match: ["/tutor", "/translate"] },
   { href: "/plaza", label: "Plaza", icon: "plaza", match: ["/plaza", "/player"] },
+  { href: "/shop", label: "Shop", icon: "bag", match: ["/shop"] },
 ];
 
 export function BottomNav() {

@@ -1,0 +1,41 @@
+import { expect, test } from "@playwright/test";
+import { magicLinkSignIn } from "./helpers";
+
+test("header course flag: Learning menu, add a course, switch back; merged Tutor tab; Shop placeholder", async ({ page }) => {
+  await magicLinkSignIn(page, `shell-${Date.now()}@linguaquest.test`);
+
+  // No language-code text in the header: a round flag opens the Learning menu
+  const toggle = page.getByTestId("course-menu-toggle");
+  await expect(toggle).toHaveAccessibleName(/Learning Spanish/);
+  await toggle.click();
+  const menu = page.getByTestId("course-menu");
+  await expect(menu).toContainText("Learning");
+  await expect(menu.getByTestId("course-es")).toHaveAttribute("aria-current", "true");
+  await expect(menu.getByTestId("course-ja")).toHaveCount(0);
+
+  // Add course → catalog → add Japanese → its world map
+  await menu.getByTestId("add-course").click();
+  await page.waitForURL(/\/courses/);
+  await expect(page.getByText("Coming soon")).toBeVisible();
+  await page.getByTestId("add-ja").click();
+  await page.waitForURL(/\/map/);
+  await expect(page.getByTestId("course-menu-toggle")).toHaveAccessibleName(/Learning Japanese/);
+
+  // Both courses now listed; switch back to Spanish
+  await page.getByTestId("course-menu-toggle").click();
+  await page.getByTestId("course-es").click();
+  await expect(page.getByTestId("course-menu-toggle")).toHaveAccessibleName(/Learning Spanish/);
+
+  // Bottom nav: Profile (not Avatar), one Tutor tab covering Translate, and a Shop
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link", { name: "Profile" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Translate" })).toHaveCount(0);
+  await nav.getByRole("link", { name: "Tutor" }).click();
+  await page.getByTestId("assist-translate").click();
+  await page.waitForURL(/\/translate/);
+  await expect(nav.getByRole("link", { name: "Tutor" })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "Shop" }).click();
+  await expect(page.getByTestId("shop-subscriptions")).toBeVisible();
+  await expect(page.getByTestId("shop-passes")).toBeVisible();
+  await expect(page.getByTestId("shop-currency")).toBeVisible();
+});

@@ -45,6 +45,7 @@ model User {
   mistakePatterns MistakePattern[]
   chatThreads     ChatThread[]
   translations    TranslationHistory[]
+  courses         UserCourse[]
   leagueMembers   LeagueMember[]
   sessions        Session[]
   modActions      ModerationAction[]
@@ -80,6 +81,18 @@ model Profile {
   showMature     Boolean @default(false)
 }
 
+/// A course the learner has added ("Learning" menu in the header).
+model UserCourse {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  languageId String
+  language   Language @relation(fields: [languageId], references: [id], onDelete: Cascade)
+  addedAt    DateTime @default(now())
+
+  @@unique([userId, languageId])
+}
+
 // ───────────── Course ─────────────
 
 model Language {
@@ -93,6 +106,7 @@ model Language {
   regions     Region[]
   plazaQuizzes PlazaQuiz[]
   cosmetics   Cosmetic[]
+  learners    UserCourse[]
 }
 
 model Region {

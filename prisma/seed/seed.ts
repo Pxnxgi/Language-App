@@ -28,6 +28,7 @@ export async function seedDatabase(db: PrismaClient, opts: { log?: boolean } = {
     db.chatMessage.deleteMany(),
     db.chatThread.deleteMany(),
     db.translationHistory.deleteMany(),
+    db.userCourse.deleteMany(),
     db.leagueMember.deleteMany(),
     db.league.deleteMany(),
     db.xpEvent.deleteMany(),
@@ -208,6 +209,7 @@ export async function seedDatabase(db: PrismaClient, opts: { log?: boolean } = {
         profile: { create: { displayName, isPublic: extra.isPublic ?? true } },
         avatar: { create: { skin: extra.skin ?? "#f4a6e8", hair: extra.hair ?? "none" } },
         streak: { create: { current: 0, longest: 0 } },
+        courses: { create: { languageId: extra.activeLangId ?? "es" } },
       },
     });
 

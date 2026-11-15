@@ -108,3 +108,22 @@ describe("writing coach persistence", () => {
     expect(none.issues).toEqual([]);
   });
 });
+
+describe("courses (Learning menu)", () => {
+  it("lists the starting course, adds a new one idempotently and switches to it", async () => {
+    const { enrollAndActivate, getEnrolledCourses } = await import("@/server/courses");
+    expect((await getEnrolledCourses(userId, "es")).map((c) => c.id)).toEqual(["es"]);
+    expect(await enrollAndActivate(userId, "ja")).toBe(true);
+    expect(await enrollAndActivate(userId, "ja")).toBe(true);
+    expect((await db.user.findUniqueOrThrow({ where: { id: userId } })).activeLangId).toBe("ja");
+    expect((await getEnrolledCourses(userId, "ja")).map((c) => c.id)).toEqual(["es", "ja"]);
+    expect(await enrollAndActivate(userId, "xx")).toBe(false);
+    await enrollAndActivate(userId, "es");
+  });
+
+  it("includes the active course for accounts without enrolment rows", async () => {
+    const { getEnrolledCourses } = await import("@/server/courses");
+    const legacy = await db.user.create({ data: { email: "legacy@linguaquest.test", activeLangId: "ja" } });
+    expect((await getEnrolledCourses(legacy.id, "ja")).map((c) => c.id)).toEqual(["ja"]);
+  });
+});

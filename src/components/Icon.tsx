@@ -210,6 +210,26 @@ const PATHS: Record<string, React.ReactNode> = {
       <path d="m15 15 5 5M8 10.5h5" />
     </>
   ),
+  bag: (
+    <>
+      <path d="M5 8.5h14l-1 10.2c-.1 1-1 1.8-2 1.8H8c-1 0-1.9-.8-2-1.8L5 8.5Z" />
+      <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" />
+    </>
+  ),
+  coin: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="5" />
+      <path d="M12 9.5v5" />
+    </>
+  ),
+  ticket: (
+    <>
+      <path d="M4 7.5c0-.8.7-1.5 1.5-1.5h13c.8 0 1.5.7 1.5 1.5V10a2 2 0 0 0 0 4v2.5c0 .8-.7 1.5-1.5 1.5h-13c-.8 0-1.5-.7-1.5-1.5V14a2 2 0 0 0 0-4V7.5Z" />
+      <path d="M14.5 6.5v11" strokeDasharray="1.5 2" />
+    </>
+  ),
+  chevronDown: <path d="m7 10 5 5 5-5" />,
   mouse: (
     <>
       <rect x="6.5" y="3.5" width="11" height="17" rx="5.5" />

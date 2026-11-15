@@ -5,15 +5,17 @@ import { displayStreak } from "@/lib/progress";
 import { dayKey } from "@/lib/time";
 import { xpThisWeek } from "@/server/progress";
 import { BottomNav } from "@/features/shell/BottomNav";
-import { LanguageSwitcher } from "@/features/shell/LanguageSwitcher";
+import { CourseMenu } from "@/features/shell/CourseMenu";
+import { getEnrolledCourses } from "@/server/courses";
 import { OfflineBanner } from "@/features/shell/OfflineBanner";
 import { Icon } from "@/components/Icon";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const [streak, languages, xp] = await Promise.all([
+  const current = user.activeLangId ?? "es";
+  const [streak, courses, xp] = await Promise.all([
     db.streak.findUnique({ where: { userId: user.id } }),
-    db.language.findMany({ select: { id: true, name: true } }),
+    getEnrolledCourses(user.id, current),
     xpThisWeek(user.id),
   ]);
   const days = streak ? displayStreak(streak, dayKey()) : 0;
@@ -28,7 +30,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <span className="hidden sm:inline">LinguaQuest</span>
           </Link>
           <div className="flex items-center gap-1.5">
-            <LanguageSwitcher key={user.activeLangId ?? "es"} languages={languages} current={user.activeLangId ?? "es"} />
             <span className="chip border-transparent bg-clay-soft text-clay" title="Daily streak" aria-label={`${days} day streak`}>
               <Icon name="flame" size={16} /> {days}
             </span>
@@ -40,6 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 <Icon name="shield" size={16} />
               </Link>
             )}
+            <CourseMenu key={current} courses={courses} current={current} />
           </div>
         </div>
         <OfflineBanner />

@@ -6,7 +6,7 @@ export const db = new PrismaClient({ datasources: { db: { url: "file:./e2e.db" }
 export async function demoLogin(page: Page, label: "Learner" | "Admin" | "Mia (friend)" | "Under-13") {
   await page.goto("/signin");
   await page.getByRole("button", { name: label, exact: true }).click();
-  await page.waitForURL(/\/(map|onboarding)/);
+  await page.waitForURL(/\/map/);
 }
 
 /** Sign up through the real magic-link flow (link shown on screen in dev mode). */
@@ -15,7 +15,7 @@ export async function magicLinkSignIn(page: Page, email: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   await page.getByTestId("magic-link").click();
-  await page.waitForURL(/\/(map|onboarding)/);
+  await page.waitForURL(/\/map/);
 }
 
 function parse(s: string | null): string[] {

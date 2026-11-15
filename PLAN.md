@@ -109,3 +109,16 @@ Notes:
 - **3.8** About 50 labelled sentences per language in `data/feedback-fixtures/`. Items marked `llmOnly` are only scored when the LLM runs.
 - **4.12** Error boundary, not-found page, loading skeletons, offline banner, service-worker offline page, reduced-motion toggle, captions toggle, skip link.
 - Bugs found and fixed by E2E: an effect returning `scrollIntoView()`'s result crashed React on the Tutor page; the SRS review queue was being reshuffled by revalidation mid-session.
+
+---
+
+## Round 2 — cozy redesign & open-world map (2026-11-14)
+
+- [x] **R2.1 Cozy design system**: warm parchment, sage, terracotta and honey palette; Fraunces and Nunito fonts (self-hosted); custom line-icon set replacing emoji in the shell, map, landing, sign-in and topic page. Verify: build + visual check.
+- [x] **R2.2 Remove onboarding**: new users land on the map (Spanish by default, switchable in the header). Verify: E2E sign-up goes straight to `/map`.
+- [x] **R2.3 Free roam**: every topic is open; the locked/guided logic is kept as an optional `guided` mode plus `recommendedNext()` for a future recommended path. Verify: unit tests.
+- [x] **R2.4 World layouts** (`src/lib/map/world.ts`): themed locations per language, every topic placed in exactly one location, no overlapping compounds, roads never cross other compounds. Verify: `tests/unit/world.test.ts`.
+- [x] **R2.5 3D top-down map** (react-three-fiber): low-poly compounds with walls and gates, roads, sea or river with a bridge, mountains, scattered trees, warm lighting and soft shadows; right-drag pans (left-drag doesn't), wheel/pinch zooms, pan clamped to the town, hover lift and highlight ring, progress banners, signpost labels, location panel, zoom/home buttons, WebGL-failure fallback. Verify: browser check (right-drag pans, left-drag doesn't) + E2E.
+- [x] **R2.6 Directory book** (bottom-left): search, level filter, grouped by location, locate button flies the camera there. Verify: E2E + browser check.
+
+Next up (not started): restyle the remaining screens (lessons, avatar, training, tutor, translate, plaza, admin) and remove the remaining emoji there; recommended-path track; illustrated art and a 3D avatar.

@@ -69,7 +69,7 @@ export async function getLanguages() {
 export interface MapData {
   language: { id: string; name: string; nativeName: string; mapTheme: string; scriptType: string };
   regions: { id: string; level: string; name: string; order: number; color: string; x: number; y: number; w: number; h: number; fogged: boolean }[];
-  topics: { id: string; name: string; emoji: string; cefr: string; kind: string; x: number; y: number; state: NodeState; regionOrder: number; cosmeticName: string | null }[];
+  topics: { id: string; slug: string; name: string; emoji: string; cefr: string; kind: string; level: string; x: number; y: number; state: NodeState; regionOrder: number; cosmeticName: string | null; bestAccuracy: number | null }[];
   dueCount: number;
 }
 
@@ -103,6 +103,9 @@ export async function getWorldMap(userId: string, languageId: string, placementL
     topics: language.regions.flatMap((r) =>
       r.topics.map((t) => ({
         id: t.id,
+        slug: t.slug,
+        level: r.level,
+        bestAccuracy: masteries.find((m) => m.topicId === t.id)?.bestAccuracy ?? null,
         name: t.name,
         emoji: t.emoji,
         cefr: t.cefr,

@@ -54,6 +54,9 @@ export async function findOrCreateUser(email: string) {
   return db.user.create({
     data: {
       email,
+      // No onboarding step: new learners land straight on the map (language switchable in the header).
+      onboardedAt: new Date(),
+      activeLangId: "es",
       profile: { create: { displayName: email.split("@")[0].slice(0, 24) } },
       avatar: { create: {} },
       streak: { create: {} },
@@ -99,11 +102,10 @@ export const getCurrentUser = cache(async () => {
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
 
-/** Require a signed-in, onboarded user (redirects otherwise). */
-export async function requireUser(opts: { allowNotOnboarded?: boolean } = {}): Promise<CurrentUser> {
+/** Require a signed-in user (redirects to sign-in otherwise). */
+export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  if (!user.onboardedAt && !opts.allowNotOnboarded) redirect("/onboarding");
   return user;
 }
 

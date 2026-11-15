@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { Icon } from "@/components/Icon";
 
 /** Tiny safe markdown subset: **bold** and *italic*. No HTML injection. */
 export function Md({ text }: { text: string }) {
@@ -28,7 +29,9 @@ export interface TipData {
 export function TipCard({ tip }: { tip: TipData }) {
   return (
     <article className="card" id={`tip-${tip.id}`}>
-      <h3 className="h2 mb-1">💡 {tip.title}</h3>
+      <h3 className="h2 mb-1 flex items-center gap-2">
+        <Icon name="bulb" size={18} className="text-honey" /> {tip.title}
+      </h3>
       <p className="leading-relaxed">
         <Md text={tip.body} />
       </p>
@@ -46,7 +49,7 @@ export function TipCard({ tip }: { tip: TipData }) {
             </thead>
             <tbody>
               {tip.table.rows.map((r, i) => (
-                <tr key={i} className="odd:bg-slate-50">
+                <tr key={i} className="odd:bg-paper">
                   {r.map((c, j) => (
                     <td key={j} className="p-2">
                       {c}

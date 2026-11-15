@@ -46,7 +46,7 @@ export async function demoLogin(form: FormData) {
   if (!Object.values(DEMO).includes(email)) redirect("/signin");
   const user = await findOrCreateUser(email);
   await startSession(user.id);
-  redirect(user.onboardedAt ? "/map" : "/onboarding");
+  redirect("/map");
 }
 
 export async function signOut() {

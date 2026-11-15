@@ -16,14 +16,15 @@ beforeAll(async () => {
 });
 
 describe("world map", () => {
-  it("shows mastered / cleared / available / locked states with fog", async () => {
+  it("free roam: shows mastered / cleared / available, nothing locked", async () => {
     const map = await getWorldMap(userId, "es", "BEGINNER");
     const s = Object.fromEntries(map!.topics.map((t) => [t.id, t.state]));
     expect(s["es-greetings"]).toBe("CLEARED");
     expect(s["es-fruits"]).toBe("MASTERED");
     expect(s["es-colors"]).toBe("AVAILABLE");
-    expect(s["es-family"]).toBe("LOCKED");
-    expect(map!.regions.find((r) => r.level === "INTERMEDIATE")!.fogged).toBe(true);
+    expect(s["es-family"]).toBe("AVAILABLE");
+    expect(s["es-culture"]).toBe("AVAILABLE");
+    expect(map!.topics.find((t) => t.id === "es-fruits")).toMatchObject({ slug: "fruits", level: "BEGINNER", bestAccuracy: 0.95 });
     expect(map!.dueCount).toBeGreaterThan(0);
   });
 });

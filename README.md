@@ -15,13 +15,13 @@ npm run setup               # prisma generate + create SQLite DB + seed
 npm run dev                 # http://localhost:3000
 ```
 
-On the sign-in page, use a **demo account** button (Learner, Admin, Mia, Under-13), or enter any email. Without a mail provider the magic link is shown on screen.
+On the sign-in page, use a **demo account** button (Learner, Admin, Mia, Under-13), or enter any email. Without a mail provider the magic link is shown on screen. There is no onboarding: new accounts land on the map in Spanish and can switch language from the header.
 
 ## What's in the box
 
 | Tab / area | Features |
 |---|---|
-| 🗺️ World Map | Themed SVG map per language (Spanish coastal plaza, Japanese mountain shrine), 3 regions (Beginner Meadows → Intermediate Highlands → Advanced Peaks), node states locked/available/cleared (bronze)/mastered (gold 👑), fog of war, region gates, zoom/pan, Training Grounds and Script Dojo buildings |
+| World map | A 3D top-down town per language, made of themed locations. Spanish is **Costa Serena**: plaza, market, seaside restaurant, station, beach, farm, office, clinic, park, theatre. Japanese is **Yamazato Village**: shrine, dojo, shopping street, food stalls, garden, lookout, station. Topics live where you'd use them, and every topic is open (free roam). Right-drag to pan, scroll or pinch to zoom, click a place for its topics. A **Directory** book (bottom-left) searches and filters topics by level and flies the camera to them. The Training Grounds is a building in town. |
 | Lessons | 10 exercise types: tap pairs, word bank, type translation, missing word, tap what you hear, picture select, speak (Web Speech API), character drills, write, summarize. Instant ✅/❌ + correct answer, “Help me!” word bank, Learning Tips with charts, Knowledge Cards, TTS audio with captions, XP and streaks |
 | 🏆 Mastery Quiz | 15–20 production-heavy items, no hints, 3 lives; <70% not passed, 70–89% Cleared, ≥90% Mastered → exclusive cosmetic and title (granted once, best score kept), unlock animation |
 | 🏋️ Training Grounds | SRS review (Fading → Reinforcing → Mastered), flashcards, Knowledge Cards, 5-Min Quiz, weak words, targeted drills from your common mistakes, quiz history |
@@ -54,7 +54,7 @@ On the sign-in page, use a **demo account** button (Learner, Admin, Mia, Under-1
 ## MVP decisions vs the full spec
 - **SQLite instead of PostgreSQL** (no Postgres on this machine). The schema is portable: change the provider in `prisma/schema.prisma` and set `DATABASE_URL`.
 - **Custom signed-cookie auth with email magic links** instead of Auth.js. `src/lib/auth` is the single place to swap in Auth.js (Google OAuth + email provider).
-- **2D SVG chibi** instead of react-three-fiber. Cosmetics already use the six slots, so a 3D version can attach GLB assets to the same attachment points (`Cosmetic.assetUrl` is reserved for this).
+- The **world map is 3D** (react-three-fiber, low-poly procedural buildings), but the **chibi avatar is still 2D SVG**. Cosmetics already use the six slots, so a 3D version can attach GLB assets to the same attachment points (`Cosmetic.assetUrl` is reserved for this).
 - **Browser Web Speech API** for TTS/STT; no STT/TTS keys needed.
 - **Launch content is written in-house** (18 Spanish topics; 12 Japanese topics plus a hiragana Script Dojo), every item marked `PENDING_NATIVE_REVIEW`. The Kaikki/Tatoeba/KELLY import scripts parse the real formats (tested on fixtures), but full dumps were not imported.
 

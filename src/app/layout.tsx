@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/nunito";
+import "@fontsource-variable/fraunces";
 import "./globals.css";
 import { getCurrentUser } from "@/lib/auth";
 import { RegisterSW } from "@/features/shell/RegisterSW";
@@ -12,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d9488",
+  themeColor: "#6f8f6a",
   width: "device-width",
   initialScale: 1,
 };

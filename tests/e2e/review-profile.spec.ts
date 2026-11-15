@@ -36,15 +36,11 @@ test("Tutor replies (offline provider) and Translate saves a flashcard", async (
 test("profile: export data and delete account", async ({ page }) => {
   const email = `bye-${Date.now()}@linguaquest.test`;
   await magicLinkSignIn(page, email);
-  await page.getByRole("button", { name: /Japanese/ }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: /Start from zero/ }).click();
-  await page.getByLabel("Display name").fill("Leaver");
-  await page.getByLabel(/Birth year/).fill("1995");
-  await page.getByRole("button", { name: "Start exploring" }).click();
-  await page.waitForURL(/\/map/);
 
   await page.goto("/profile");
+  await page.getByLabel("Display name").fill("Leaver");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("status")).toContainText("Saved");
   const res = await page.request.get("/api/export");
   expect(res.ok()).toBe(true);
   const json = await res.json();

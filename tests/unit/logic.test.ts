@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { matchAnswer, normalize, stripAccents } from "@/lib/judge/normalize";
 import { judgeAnswer } from "@/lib/judge";
 import { displayStreak, lessonXp, updateStreak } from "@/lib/progress";
-import { computeMapStates, regionFogged, type MapTopic } from "@/lib/unlock";
+import { computeMapStates, recommendedNext, regionFogged, type MapTopic } from "@/lib/unlock";
 import { MASTERY, accuracy, livesAfter, mergeBest, selectQuizItems, tierFor } from "@/lib/mastery";
 import { dueQueue, review, stateForInterval, type SrsCardState } from "@/lib/srs";
 import { weekKey } from "@/lib/time";
@@ -65,7 +65,7 @@ describe("xp and streaks", () => {
   });
 });
 
-describe("unlock rules", () => {
+describe("topic availability", () => {
   const topics: MapTopic[] = [
     { id: "dojo", regionOrder: 0, kind: "SCRIPT_DOJO", unlockAfter: [] },
     { id: "a", regionOrder: 0, kind: "TOPIC", unlockAfter: [] },
@@ -75,8 +75,19 @@ describe("unlock rules", () => {
     { id: "x", regionOrder: 1, kind: "TOPIC", unlockAfter: [] },
     { id: "y", regionOrder: 1, kind: "TOPIC", unlockAfter: ["x"] },
   ];
-  it("unlocks topics in order and gates regions", () => {
-    const fresh = computeMapStates(topics, { mastery: new Map(), placementLevel: "BEGINNER" });
+  it("free roam (default): every topic is open; only progress is shown", () => {
+    const s = computeMapStates(topics, { mastery: new Map([["b", "MASTERED"]] as const), placementLevel: "BEGINNER" });
+    expect(s.get("a")).toBe("AVAILABLE");
+    expect(s.get("b")).toBe("MASTERED");
+    expect(s.get("y")).toBe("AVAILABLE");
+    expect([...s.values()]).not.toContain("LOCKED");
+  });
+  it("recommends the first unfinished topic at the learner's level", () => {
+    expect(recommendedNext(topics, { mastery: new Map([["a", "CLEARED"]] as const), placementLevel: "BEGINNER" })).toBe("b");
+    expect(recommendedNext(topics, { mastery: new Map(), placementLevel: "INTERMEDIATE" })).toBe("x");
+  });
+  it("guided mode: unlocks topics in order and gates regions", () => {
+    const fresh = computeMapStates(topics, { mastery: new Map(), placementLevel: "BEGINNER" }, "guided");
     expect(fresh.get("dojo")).toBe("AVAILABLE");
     expect(fresh.get("a")).toBe("AVAILABLE");
     expect(fresh.get("b")).toBe("LOCKED");
@@ -84,15 +95,15 @@ describe("unlock rules", () => {
     expect(regionFogged(1, topics, fresh)).toBe(true);
 
     const p = { mastery: new Map([["a", "MASTERED"], ["b", "CLEARED"], ["c", "CLEARED"]] as const), placementLevel: "BEGINNER" };
-    const s = computeMapStates(topics, { ...p, mastery: new Map(p.mastery) });
+    const s = computeMapStates(topics, { ...p, mastery: new Map(p.mastery) }, "guided");
     expect(s.get("a")).toBe("MASTERED");
     expect(s.get("d")).toBe("AVAILABLE");
     expect(s.get("x")).toBe("AVAILABLE");
     expect(s.get("y")).toBe("LOCKED");
     expect(regionFogged(1, topics, s)).toBe(false);
   });
-  it("placement test opens later regions", () => {
-    const s = computeMapStates(topics, { mastery: new Map(), placementLevel: "INTERMEDIATE" });
+  it("guided mode: placement test opens later regions", () => {
+    const s = computeMapStates(topics, { mastery: new Map(), placementLevel: "INTERMEDIATE" }, "guided");
     expect(s.get("x")).toBe("AVAILABLE");
   });
 });

@@ -8,5 +8,5 @@ export async function GET(req: NextRequest) {
   const user = await findOrCreateUser(email);
   if (user.suspended) return NextResponse.redirect(new URL("/signin?error=suspended", req.url));
   await startSession(user.id);
-  return NextResponse.redirect(new URL(user.onboardedAt ? "/map" : "/onboarding", req.url));
+  return NextResponse.redirect(new URL("/map", req.url));
 }

@@ -51,5 +51,6 @@ export async function demoLogin(form: FormData) {
 
 export async function signOut() {
   await endSession();
-  redirect("/");
+  // go to sign-in (not "/") so switching accounts works even with dev auto-login
+  redirect("/signin");
 }

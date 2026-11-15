@@ -28,6 +28,13 @@ export function demoLoginEnabled(): boolean {
   return process.env.DEMO_LOGIN !== "off";
 }
 
+/** Dev-only auto sign-in (set DEV_AUTO_LOGIN in .env). Never active in production builds. */
+export function devAutoLoginEmail(): string | null {
+  if (process.env.NODE_ENV === "production") return null;
+  const email = process.env.DEV_AUTO_LOGIN?.trim();
+  return email ? email.toLowerCase() : null;
+}
+
 export function googleEnabled(): boolean {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 }
@@ -105,7 +112,7 @@ export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>
 /** Require a signed-in user (redirects to sign-in otherwise). */
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/signin");
+  if (!user) redirect(devAutoLoginEmail() ? "/api/dev-login" : "/signin");
   return user;
 }
 

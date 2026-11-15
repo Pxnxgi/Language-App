@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { devAutoLoginEmail, getCurrentUser } from "@/lib/auth";
 import { Chibi } from "@/features/avatar/Chibi";
 import { Icon, type IconName } from "@/components/Icon";
 
@@ -13,6 +13,7 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
 export default async function Home() {
   const user = await getCurrentUser();
   if (user) redirect("/map");
+  if (devAutoLoginEmail()) redirect("/api/dev-login");
   return (
     <main id="main" className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-7 px-5 py-10">
       <div className="flex flex-col items-center gap-4 text-center">

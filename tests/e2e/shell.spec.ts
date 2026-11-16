@@ -44,3 +44,15 @@ test("header course flag: Learning menu, add a course, switch back; merged Tutor
   await expect(page.getByTestId("shop-currency")).toContainText("Coins");
   await expect(page.getByTestId("shop-balance")).toContainText("0");
 });
+
+test("clicking a selected map location again deselects it", async ({ page }) => {
+  await magicLinkSignIn(page, `toggle-${Date.now()}@linguaquest.test`);
+  const label = page.getByTestId("map-label-plaza");
+  await expect(label).toBeVisible();
+  await label.click();
+  await expect(page.getByTestId("location-panel")).toBeVisible();
+  await expect(label).toHaveAttribute("aria-pressed", "true");
+  await label.click();
+  await expect(page.getByTestId("location-panel")).toHaveCount(0);
+  await expect(label).toHaveAttribute("aria-pressed", "false");
+});

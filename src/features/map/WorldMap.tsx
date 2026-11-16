@@ -119,6 +119,16 @@ export function WorldMap({ map }: { map: MapData }) {
     return out;
   }, [world, topicsAt]);
 
+  const selectedRef = useRef<string | null>(null);
+  selectedRef.current = selected;
+
+  /** Close the location panel and fly back to the view from before zooming in. */
+  const deselect = useCallback(() => {
+    if (!selectedRef.current) return;
+    setSelected(null);
+    send({ kind: "restore" });
+  }, [send]);
+
   const focusLocation = useCallback(
     (id: string) => {
       const l = world.locations.find((x) => x.id === id);
@@ -129,11 +139,17 @@ export function WorldMap({ map }: { map: MapData }) {
     [world, send],
   );
 
+  /** Map clicks toggle: clicking the selected location again deselects and zooms back out. */
+  const toggleLocation = useCallback(
+    (id: string) => (selectedRef.current === id ? deselect() : focusLocation(id)),
+    [deselect, focusLocation],
+  );
+
   useEffect(() => {
     const t = setTimeout(() => setHint(false), 7000);
     const esc = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setSelected(null);
+        deselect();
         setDirOpen(false);
       }
     };
@@ -142,7 +158,7 @@ export function WorldMap({ map }: { map: MapData }) {
       clearTimeout(t);
       window.removeEventListener("keydown", esc);
     };
-  }, []);
+  }, [deselect]);
 
   const loc = selected ? world.locations.find((l) => l.id === selected) : null;
   const mastered = map.topics.filter((t) => t.state === "MASTERED").length;
@@ -178,7 +194,7 @@ export function WorldMap({ map }: { map: MapData }) {
             world={world}
             status={status}
             selectedId={selected}
-            onSelect={(id) => (id ? focusLocation(id) : setSelected(null))}
+            onSelect={(id) => (id ? toggleLocation(id) : deselect())}
             command={command}
             labels={labelRefs}
           />
@@ -194,7 +210,8 @@ export function WorldMap({ map }: { map: MapData }) {
                   labelRefs.current[l.id] = el;
                 }}
                 type="button"
-                onClick={() => focusLocation(l.id)}
+                onClick={() => toggleLocation(l.id)}
+                aria-pressed={selected === l.id}
                 style={{ opacity: 0 }}
                 className={`pointer-events-auto absolute top-0 left-0 flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-extrabold whitespace-nowrap shadow-[0_4px_12px_-4px_rgba(61,48,41,0.45)] transition-colors will-change-transform ${
                   selected === l.id
@@ -398,7 +415,7 @@ export function WorldMap({ map }: { map: MapData }) {
             <button
               type="button"
               aria-label="Close"
-              onClick={() => setSelected(null)}
+              onClick={deselect}
               className="rounded-full p-1.5 text-muted hover:bg-paper"
             >
               <Icon name="close" size={18} />

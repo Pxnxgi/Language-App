@@ -16,7 +16,11 @@ export interface LocationStatus {
   cleared: number;
 }
 
-export type MapCommand = { kind: "zoomIn" | "zoomOut" | "home" } | { kind: "focus"; x: number; z: number };
+/**
+ * Camera commands. `focus` zooms to a location and remembers the view from
+ * before the first focus; `restore` flies back to that remembered view.
+ */
+export type MapCommand = { kind: "zoomIn" | "zoomOut" | "home" | "restore" } | { kind: "focus"; x: number; z: number };
 
 const CAMERA_OFFSET = new THREE.Vector3(0, 66, 38);
 const MIN_DIST = 20;
@@ -234,6 +238,8 @@ function Location({
 function CameraRig({ world, command }: { world: WorldLayout; command: { cmd: MapCommand; n: number } | null }) {
   const { camera, controls, size } = useThree() as unknown as { camera: THREE.PerspectiveCamera; controls: MapControlsImpl | null; size: { width: number; height: number } };
   const goal = useRef<{ target: THREE.Vector3; dist: number } | null>(null);
+  // View before zooming into a location (kept while hopping between locations).
+  const beforeFocus = useRef<{ target: THREE.Vector3; dist: number } | null>(null);
   const framed = useRef(false);
 
   // Portrait screens see less of the town horizontally: start further out.
@@ -260,8 +266,18 @@ function CameraRig({ world, command }: { world: WorldLayout; command: { cmd: Map
     if (c.kind === "home") {
       const hub = world.locations.find((l) => l.id === world.hub)!;
       goal.current = { target: new THREE.Vector3(hub.x, 0, hub.z), dist: CAMERA_OFFSET.length() };
+      beforeFocus.current = null;
     }
-    if (c.kind === "focus") goal.current = { target: new THREE.Vector3(c.x, 0, c.z + 2), dist: Math.min(dist, 46) };
+    if (c.kind === "focus") {
+      // Remember where we were, unless already zoomed in on another location
+      // (then keep the original view so deselecting returns all the way out).
+      beforeFocus.current ??= { target: (goal.current?.target ?? controls.target).clone(), dist: goal.current?.dist ?? dist };
+      goal.current = { target: new THREE.Vector3(c.x, 0, c.z + 2), dist: Math.min(dist, 46) };
+    }
+    if (c.kind === "restore" && beforeFocus.current) {
+      goal.current = beforeFocus.current;
+      beforeFocus.current = null;
+    }
   }, [command, camera, controls, world]);
 
   useFrame((_, dt) => {

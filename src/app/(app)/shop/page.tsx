@@ -1,11 +1,12 @@
 import { requireUser } from "@/lib/auth";
 import { Icon, type IconName } from "@/components/Icon";
+import { getCoinBalance } from "@/server/coins";
 
 export const metadata = { title: "Shop" };
 
 /**
  * Placeholder. Planned: subscriptions, one-time passes, and a soft currency
- * ("Acorns") for buying cosmetics. Nothing here is purchasable yet.
+ * ("Coins") for buying cosmetics. Nothing here is purchasable yet.
  */
 const SECTIONS: { id: string; icon: IconName; title: string; text: string; items: { name: string; note: string }[] }[] = [
   {
@@ -31,17 +32,18 @@ const SECTIONS: { id: string; icon: IconName; title: string; text: string; items
   {
     id: "currency",
     icon: "coin",
-    title: "Acorns",
+    title: "Coins",
     text: "A currency for buying cosmetics for your chibi. Earn some by playing, or top up.",
     items: [
-      { name: "Pouch of acorns", note: "Small top-up" },
-      { name: "Basket of acorns", note: "Best value" },
+      { name: "Pouch of coins", note: "Small top-up" },
+      { name: "Chest of coins", note: "Best value" },
     ],
   },
 ];
 
 export default async function ShopPage() {
-  await requireUser();
+  const user = await requireUser();
+  const coins = await getCoinBalance(user.id);
   return (
     <main className="page flex flex-col gap-5 pb-28">
       <div>
@@ -50,6 +52,17 @@ export default async function ShopPage() {
           <Icon name="bag" size={26} className="text-clay" /> Shop
         </h1>
         <p className="mt-1 text-slate-600">The shop is being set up. Nothing can be bought yet, and every lesson stays free to play.</p>
+      </div>
+
+      <div className="card flex items-center gap-3 py-3" data-testid="shop-balance">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-honey-soft text-[#8a6418]">
+          <Icon name="coin" size={20} />
+        </span>
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-muted">Your coins</p>
+          <p className="font-serif text-2xl leading-none font-semibold">{coins}</p>
+        </div>
+        <span className="text-xs text-muted">Earning coins is coming soon</span>
       </div>
 
       {SECTIONS.map((s) => (

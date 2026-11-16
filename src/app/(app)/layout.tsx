@@ -7,16 +7,18 @@ import { xpThisWeek } from "@/server/progress";
 import { BottomNav } from "@/features/shell/BottomNav";
 import { CourseMenu } from "@/features/shell/CourseMenu";
 import { getEnrolledCourses } from "@/server/courses";
+import { getCoinBalance } from "@/server/coins";
 import { OfflineBanner } from "@/features/shell/OfflineBanner";
 import { Icon } from "@/components/Icon";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const current = user.activeLangId ?? "es";
-  const [streak, courses, xp] = await Promise.all([
+  const [streak, courses, xp, coins] = await Promise.all([
     db.streak.findUnique({ where: { userId: user.id } }),
     getEnrolledCourses(user.id, current),
     xpThisWeek(user.id),
+    getCoinBalance(user.id),
   ]);
   const days = streak ? displayStreak(streak, dayKey()) : 0;
   return (
@@ -33,7 +35,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <span className="chip border-transparent bg-clay-soft text-clay" title="Daily streak" aria-label={`${days} day streak`}>
               <Icon name="flame" size={16} /> {days}
             </span>
-            <span className="chip border-transparent bg-honey-soft text-[#9a6f1f]" title="XP this week" aria-label={`${xp} XP this week`}>
+            <Link href="/shop" className="chip border-transparent bg-honey-soft text-[#8a6418]" title="Coins" aria-label={`${coins} coins`} data-testid="coin-balance">
+              <Icon name="coin" size={16} /> {coins}
+            </Link>
+            <span className="chip border-transparent bg-brand-soft text-brand-dark" title="XP this week" aria-label={`${xp} XP this week`}>
               <Icon name="star" size={16} /> {xp}
             </span>
             {user.role === "ADMIN" && (

@@ -125,8 +125,8 @@ Notes:
 
 - [x] R3.1 Flags instead of language codes (`src/components/Flag.tsx`). **Verify:** `tests/unit/flag.test.tsx`; no "ES"/"JA" text in the header or Plaza cards.
 - [x] R3.2 Header "Learning" menu: round flag of the current course (top right) → course list + "Add course" → `/courses` catalog (available + coming soon). `UserCourse` model; `scripts/backfill-courses.ts` for older databases. **Verify:** unit tests in `server.test.ts`; `tests/e2e/shell.spec.ts`.
-- [x] R3.3 Bottom nav: World · Profile · Tutor · Plaza · Shop. "Avatar" renamed Profile; Tutor and Translate merged under one tab with a segmented switch. **Verify:** `shell.spec.ts`.
-- [x] R3.4 Shop placeholder (subscriptions, one-time passes, Acorns currency for cosmetics); nothing purchasable. **Verify:** `shell.spec.ts`.
+- [x] R3.3 Bottom nav: World · Tutor · Shop · Plaza · Profile. "Avatar" renamed Profile; Tutor and Translate merged under one tab with a segmented switch. **Verify:** `shell.spec.ts`.
+- [x] R3.4 Shop placeholder (subscriptions, one-time passes, Coins currency for cosmetics); nothing purchasable. Coin balance chip in the header beside the streak (placeholder: always 0, `src/server/coins.ts`). **Verify:** `shell.spec.ts`.
 - [x] R3.5 E2E builds into `.next-e2e` (`NEXT_DIST_DIR`) so `npm run e2e` no longer clobbers a running dev server.
 
-Next up (not started): Shop purchases (payments, Acorn balance, cosmetic store); restyle the remaining screens (lessons, avatar, training, tutor, translate, plaza, admin) and remove the remaining emoji there; recommended-path track; illustrated art and a 3D avatar.
+Next up (not started): Shop purchases (payments, stored coin balance and earning, cosmetic store); restyle the remaining screens (lessons, avatar, training, tutor, translate, plaza, admin) and remove the remaining emoji there; recommended-path track; illustrated art and a 3D avatar.

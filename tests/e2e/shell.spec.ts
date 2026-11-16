@@ -26,8 +26,12 @@ test("header course flag: Learning menu, add a course, switch back; merged Tutor
   await page.getByTestId("course-es").click();
   await expect(page.getByTestId("course-menu-toggle")).toHaveAccessibleName(/Learning Spanish/);
 
-  // Bottom nav: Profile (not Avatar), one Tutor tab covering Translate, and a Shop
+  // Coins sit in the header beside the streak
+  await expect(page.getByTestId("coin-balance")).toHaveAccessibleName("0 coins");
+
+  // Bottom nav, left to right: World, Tutor (covers Translate), Shop, Plaza, Profile
   const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link")).toHaveText(["World", "Tutor", "Shop", "Plaza", "Profile"]);
   await expect(nav.getByRole("link", { name: "Profile" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Translate" })).toHaveCount(0);
   await nav.getByRole("link", { name: "Tutor" }).click();
@@ -37,5 +41,6 @@ test("header course flag: Learning menu, add a course, switch back; merged Tutor
   await nav.getByRole("link", { name: "Shop" }).click();
   await expect(page.getByTestId("shop-subscriptions")).toBeVisible();
   await expect(page.getByTestId("shop-passes")).toBeVisible();
-  await expect(page.getByTestId("shop-currency")).toBeVisible();
+  await expect(page.getByTestId("shop-currency")).toContainText("Coins");
+  await expect(page.getByTestId("shop-balance")).toContainText("0");
 });

@@ -6,10 +6,10 @@ import { Icon, type IconName } from "@/components/Icon";
 
 const TABS: { href: string; label: string; icon: IconName; match: string[] }[] = [
   { href: "/map", label: "World", icon: "map", match: ["/map", "/topic", "/lesson", "/mastery", "/training", "/history", "/courses"] },
-  { href: "/avatar", label: "Profile", icon: "avatar", match: ["/avatar", "/profile"] },
   { href: "/tutor", label: "Tutor", icon: "chat", match: ["/tutor", "/translate"] },
-  { href: "/plaza", label: "Plaza", icon: "plaza", match: ["/plaza", "/player"] },
   { href: "/shop", label: "Shop", icon: "bag", match: ["/shop"] },
+  { href: "/plaza", label: "Plaza", icon: "plaza", match: ["/plaza", "/player"] },
+  { href: "/avatar", label: "Profile", icon: "avatar", match: ["/avatar", "/profile"] },
 ];
 
 export function BottomNav() {

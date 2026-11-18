@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon";
 
 const TABS: { href: string; label: string; icon: IconName; key: "tutor" | "translate" }[] = [
-  { href: "/tutor", label: "Tutor chat", icon: "chat", key: "tutor" },
+  { href: "/tutor", label: "Chat", icon: "chat", key: "tutor" },
   { href: "/translate", label: "Translate", icon: "translate", key: "translate" },
 ];
 

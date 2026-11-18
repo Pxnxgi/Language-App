@@ -56,3 +56,55 @@ test("clicking a selected map location again deselects it", async ({ page }) => 
   await expect(page.getByTestId("location-panel")).toHaveCount(0);
   await expect(label).toHaveAttribute("aria-pressed", "false");
 });
+
+test("Chat: previous chats are kept per course and hidden in other languages", async ({ page }) => {
+  await magicLinkSignIn(page, `chats-${Date.now()}@linguaquest.test`);
+  await page.goto("/tutor");
+  await expect(page.getByTestId("assist-tutor")).toHaveText("Chat");
+  await expect(page.getByRole("heading", { name: /Tutor/ })).toHaveCount(0);
+
+  // a Spanish chat
+  await page.getByTestId("chat-input").fill("How do you say apple?");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.locator('[data-role="assistant"]').last()).not.toHaveText("…");
+  await page.getByTestId("chat-history-toggle").click();
+  await expect(page.getByTestId("chat-history")).toContainText("How do you say apple?");
+
+  // start another chat, then reopen the first from the list
+  await page.getByTestId("new-chat").click();
+  await page.waitForURL(/new=1/);
+  await expect(page.locator('[data-role="user"]')).toHaveCount(0);
+  await page.getByTestId("chat-history-toggle").click();
+  await page.getByTestId("chat-history").getByText("How do you say apple?").click();
+  await page.waitForURL(/thread=/);
+  await expect(page.locator('[data-role="user"]').first()).toHaveText("How do you say apple?");
+
+  // switch the course to Japanese: the Spanish chat is not listed or shown
+  await page.goto("/courses");
+  await page.getByTestId("add-ja").click();
+  await page.waitForURL(/\/map/);
+  await page.goto("/tutor");
+  await expect(page.locator('[data-role="user"]')).toHaveCount(0);
+  await page.getByTestId("chat-history-toggle").click();
+  await expect(page.getByTestId("chat-history")).toContainText("No chats yet");
+});
+
+test("moving between sections slides in the direction of the tab", async ({ page }) => {
+  await magicLinkSignIn(page, `slide-${Date.now()}@linguaquest.test`);
+  await page.evaluate(() => {
+    const w = window as unknown as { dirs: string[] };
+    w.dirs = [];
+    new MutationObserver(() => {
+      const d = document.documentElement.dataset.navDir;
+      if (d) w.dirs.push(d);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-nav-dir"] });
+  });
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.getByRole("link", { name: "Shop" }).click();
+  await page.waitForURL(/\/shop/);
+  await nav.getByRole("link", { name: "Tutor" }).click();
+  await page.waitForURL(/\/tutor/);
+  await expect(page.getByTestId("chat-input")).toBeVisible();
+  const dirs = await page.evaluate(() => (window as unknown as { dirs: string[] }).dirs);
+  expect(dirs).toEqual(["forward", "back"]);
+});

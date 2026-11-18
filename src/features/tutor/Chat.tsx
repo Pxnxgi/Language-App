@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Icon } from "@/components/Icon";
 
 interface Msg {
   role: "user" | "assistant";
@@ -15,6 +17,7 @@ export function Chat({ initial, threadId: initialThread, issue, languageName }: 
   const [error, setError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const [issueId, setIssueId] = useState(issue?.id);
+  const router = useRouter();
 
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth" });
@@ -49,21 +52,25 @@ export function Chat({ initial, threadId: initialThread, issue, languageName }: 
       setMessages((m) => m.slice(0, -1));
     } finally {
       setBusy(false);
+      // refresh the "Previous chats" list (a new chat now has a title)
+      router.refresh();
     }
   };
 
   return (
     <div className="flex h-[calc(100dvh-200px)] flex-col gap-3">
-      <div className="flex-1 overflow-y-auto rounded-3xl bg-white p-3" aria-live="polite" aria-label="Conversation" data-testid="chat-log">
+      <div className="flex-1 overflow-y-auto rounded-3xl border border-line bg-card p-3" aria-live="polite" aria-label="Conversation" data-testid="chat-log">
         {messages.length === 0 && (
-          <div className="flex flex-col gap-2 p-4 text-center text-slate-500">
-            <p className="text-4xl">🦉</p>
+          <div className="flex flex-col items-center gap-2 p-4 text-center text-slate-500">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand-dark">
+              <Icon name="chat" size={24} />
+            </span>
             <p>Ask me anything about {languageName}: words, grammar, your recent mistakes — or practise a conversation!</p>
           </div>
         )}
         {messages.map((m, i) => (
           <div key={i} className={`my-2 flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <p className={`max-w-[85%] rounded-3xl px-4 py-2 whitespace-pre-wrap ${m.role === "user" ? "bg-brand text-white" : "bg-slate-100"}`} data-role={m.role}>
+            <p className={`max-w-[85%] rounded-3xl px-4 py-2 whitespace-pre-wrap ${m.role === "user" ? "bg-brand text-card" : "bg-paper-deep"}`} data-role={m.role}>
               {m.content || (busy && i === messages.length - 1 ? "…" : "")}
             </p>
           </div>
@@ -85,9 +92,9 @@ export function Chat({ initial, threadId: initialThread, issue, languageName }: 
         <label htmlFor="chat-input" className="sr-only">
           Message the Tutor
         </label>
-        <input id="chat-input" className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask the Tutor…" maxLength={1000} data-testid="chat-input" />
+        <input id="chat-input" className="input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask anything…" maxLength={1000} data-testid="chat-input" />
         <button className="btn-primary" disabled={busy || !input.trim()} aria-label="Send">
-          ➤
+          <Icon name="send" size={18} />
         </button>
       </form>
     </div>

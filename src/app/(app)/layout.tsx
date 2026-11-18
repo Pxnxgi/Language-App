@@ -9,6 +9,7 @@ import { CourseMenu } from "@/features/shell/CourseMenu";
 import { getEnrolledCourses } from "@/server/courses";
 import { getCoinBalance } from "@/server/coins";
 import { OfflineBanner } from "@/features/shell/OfflineBanner";
+import { NavTransitions } from "@/features/shell/NavTransitions";
 import { Icon } from "@/components/Icon";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -23,7 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const days = streak ? displayStreak(streak, dayKey()) : 0;
   return (
     <>
-      <header className="sticky top-0 z-30 px-3 pt-3">
+      <header className="sticky top-0 z-30 px-3 pt-3 [view-transition-name:site-header]">
         <div className="mx-auto flex max-w-md items-center justify-between gap-2 rounded-full border border-line bg-card/90 py-1.5 pr-1.5 pl-1.5 sm:pl-4 shadow-[var(--shadow-soft)] backdrop-blur">
           <Link href="/map" className="flex items-center gap-1.5 font-serif text-lg font-semibold text-brand-dark" aria-label="LinguaQuest home">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-card sm:hidden">
@@ -53,6 +54,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </header>
       <div id="main">{children}</div>
       <BottomNav />
+      <NavTransitions />
     </>
   );
 }

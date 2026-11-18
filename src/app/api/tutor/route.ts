@@ -9,6 +9,12 @@ const Body = z.object({
   issueId: z.string().optional(),
 });
 
+/** Short title for the chat list, taken from the opening message. */
+function chatTitle(message: string): string {
+  const one = message.replace(/\s+/g, " ").trim();
+  return one.length > 48 ? `${one.slice(0, 47).trimEnd()}…` : one;
+}
+
 /** Streaming Tutor chat, scoped to the learner's current language and level. */
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -22,8 +28,9 @@ export async function POST(req: Request) {
   const recent = await db.chatMessage.count({ where: { role: "user", thread: { userId: user.id }, createdAt: { gte: new Date(Date.now() - 3600_000) } } });
   if (recent >= 60) return new Response("You've sent a lot of messages this hour — take a short break!", { status: 429 });
 
-  let thread = parsed.data.threadId ? await db.chatThread.findFirst({ where: { id: parsed.data.threadId, userId: user.id } }) : null;
-  thread ??= await db.chatThread.create({ data: { userId: user.id, languageId } });
+  // Chats belong to one course: a thread from another language is never continued here.
+  let thread = parsed.data.threadId ? await db.chatThread.findFirst({ where: { id: parsed.data.threadId, userId: user.id, languageId } }) : null;
+  thread ??= await db.chatThread.create({ data: { userId: user.id, languageId, title: chatTitle(message) } });
   const history = await db.chatMessage.findMany({ where: { threadId: thread.id }, orderBy: { createdAt: "asc" }, take: 30 });
   await db.chatMessage.create({ data: { threadId: thread.id, role: "user", content: message } });
 
